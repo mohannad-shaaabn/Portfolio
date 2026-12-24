@@ -1,13 +1,316 @@
-@import url("https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inconsolata:wght@200..900&display=swap");
+@import "@fontsource-variable/sora/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-family: "Ubuntu", sans-serif;
-  --second-font: "Inconsolata", monospace;
+/* ---------- Design tokens (RGB triplets, so Tailwind can add opacity) ---------- */
+
+/* `.theme-panel` brings the page theme back inside a deep section. */
+:root,
+.theme-panel {
+  color-scheme: light;
+  --page: 250 252 251;
+  --alt: 236 245 243;
+  --deep: 18 63 64;
+  --surface: 255 255 255;
+  --line: 208 226 222;
+  --field: 112 143 139;
+  --ink: 16 45 44;
+  --muted: 78 101 99;
+  --accent: 8 122 110;
+  --on-accent: 255 255 255;
+  --bright: 18 247 214;
+  --live: 22 150 74;
+  --danger: 185 38 48;
+  --shadow: 16 63 64;
+  /* The two lighter edges under the deep panels. */
+  --contour-1: 148 184 180;
+  --contour-2: 205 223 220;
 }
-body {
-  font-family: "Ubuntu", sans-serif;
+
+[data-theme="dark"],
+[data-theme="dark"] .theme-panel {
+  color-scheme: dark;
+  --page: 16 26 28;
+  --alt: 20 36 38;
+  --deep: 16 56 58;
+  --surface: 25 45 47;
+  --line: 44 73 73;
+  --field: 104 140 137;
+  --ink: 245 250 249;
+  --muted: 171 195 192;
+  --accent: 18 247 214;
+  --on-accent: 9 38 37;
+  --live: 74 222 128;
+  --danger: 255 145 145;
+  --shadow: 0 0 0;
+  --contour-1: 18 47 49;
+  --contour-2: 18 38 40;
+}
+
+/* Deep teal panels look the same in both themes, so they carry their own text colours. */
+.on-deep {
+  color-scheme: dark;
+  --surface: 25 77 78;
+  --line: 54 104 104;
+  --field: 126 172 168;
+  --ink: 245 250 249;
+  --muted: 186 212 208;
+  --accent: 18 247 214;
+  --on-accent: 9 38 37;
+  --live: 74 222 128;
+  --danger: 255 176 170;
+  --shadow: 0 0 0;
+}
+[data-theme="dark"] .on-deep {
+  --surface: 22 68 70;
+  --line: 46 92 93;
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+    background: rgb(var(--page));
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    line-height: 1.65;
+    word-spacing: 0.06em;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: rgb(var(--bright) / 0.85);
+    color: rgb(9 38 37);
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
+  }
+  .h-section {
+    font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+    @apply font-semibold leading-[1.12] tracking-tight;
+  }
+  .lead {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    @apply text-muted;
+  }
+
+  /* Open-corner outline: heavy strokes on two opposite corners. */
+  .corners::before,
+  .corners::after {
+    content: "";
+    position: absolute;
+    width: 42%;
+    height: 42%;
+    border: 0 solid rgb(var(--accent));
+    pointer-events: none;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .corners::before {
+    top: -1px;
+    right: -1px;
+    border-top-width: 3px;
+    border-right-width: 3px;
+    border-top-right-radius: 24px;
+  }
+  .corners::after {
+    bottom: -1px;
+    left: -1px;
+    border-bottom-width: 3px;
+    border-left-width: 3px;
+    border-bottom-left-radius: 24px;
+  }
+  .corners-bright::before,
+  .corners-bright::after {
+    border-color: rgb(var(--bright));
+  }
+  .corners:hover::before,
+  .corners:hover::after {
+    width: 68%;
+    height: 68%;
+  }
+}
+
+/* The hero notch is drawn at desktop size and scaled down on phones. */
+.notch {
+  transform: scale(0.78);
+}
+@media (min-width: 640px) {
+  .notch {
+    transform: none;
+  }
+}
+
+/* ---------- Motion. Everything here is off when reduced motion is requested. ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* Added to <html> for a moment while the theme changes. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease,
+    fill 0.35s ease, stroke 0.35s ease !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nudge {
+    animation: nudge 2s ease-in-out infinite;
+  }
+  .caret-idle {
+    animation: caret 1.1s steps(1) infinite;
+  }
+
+  /* Service illustrations play once in view and again on hover. */
+  .ill-wait {
+    opacity: 0;
+  }
+  .ill-play [class*="a-"] {
+    transform-box: fill-box;
+  }
+  .ill-play .a-pop {
+    transform-origin: center;
+    animation: a-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
+  .ill-play .a-drop {
+    animation: a-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .ill-play .a-grow {
+    transform-origin: left center;
+    animation: a-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .ill-play .a-rise {
+    transform-origin: center bottom;
+    animation: a-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .ill-play .a-draw {
+    stroke-dasharray: 1;
+    animation: a-draw 0.7s ease backwards;
+  }
+  .ill-play .a-shift {
+    animation: a-shift 1s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+  .ill-play .a-flow {
+    animation: a-flow 1s cubic-bezier(0.5, 0, 0.5, 1) 2 both;
+  }
+}
+
+/* Travelling dots only exist while an illustration is playing. */
+.a-flow {
+  opacity: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes a-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes a-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes a-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes a-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes a-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* --from is set per element. */
+@keyframes a-shift {
+  from {
+    transform: var(--from);
+  }
+}
+@keyframes a-flow {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: var(--to);
+  }
 }

@@ -1,271 +1,212 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { LuX } from "react-icons/lu";
+import { SECTIONS } from "../../data/sections";
+import useActiveSection from "../../lib/useActiveSection";
+import ArrowUpRight from "../ui/ArrowUpRight";
+import Button from "../ui/Button";
+import ThemeToggle from "./ThemeToggle";
 
-export default function Navbar() {
+const logoClass = "font-display text-2xl font-bold leading-none tracking-tight text-ink";
+
+// `base` is "/" on other pages, so section links lead back to the home page.
+export default function Navbar({ base = "" }) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const currentSection = useActiveSection();
+  const activeSection = base ? null : currentSection;
+  const menuRef = useRef(null);
+  const openButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-
-    const sections = Array.from(document.querySelectorAll("section[id]"));
-    if (sections.length) {
-      const observerOptions = {
-        root: null,
-        rootMargin: "-40% 0px -40% 0px",
-        threshold: 0,
-      };
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActiveSection(visible.target.id);
-      }, observerOptions);
-      sections.forEach((s) => observer.observe(s));
-      return () => {
-        observer.disconnect();
-        window.removeEventListener("scroll", onScroll);
-      };
-    }
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const linkClass = (id) =>
-    `relative block py-2 px-3 rounded-full  transition-colors ${
-      activeSection === id ? "text-tirquoize" : "text-white"
-    }`;
-
   useEffect(() => {
-    if (!query) return;
+    if (!menuOpen) return;
+    closeButtonRef.current?.focus();
+    document.body.style.overflow = "hidden";
 
-    const q = query.toLowerCase();
-    if (q.length < 3) return;
+    // The menu only exists below `lg`, so close it if the window grows past that.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e) => e.matches && setMenuOpen(false);
+    desktop.addEventListener("change", onChange);
 
-    if (q.includes("home")) {
-      document.getElementById("home")?.scrollIntoView({ behavior: "smooth" });
-      setQuery("");
-    } else if (q.includes("services")) {
-      document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
-      setQuery("");
-    } else if (q.includes("skills")) {
-      document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
-      setQuery("");
-    }  else if (q.includes("contact")) {
-      document.getElementById("education")?.scrollIntoView({ behavior: "smooth" });
-      setQuery("");
-    } else if (q.includes("works") || q.includes("project")) {
-      document.getElementById("works")?.scrollIntoView({ behavior: "smooth" });
-      setQuery("");
+    return () => {
+      document.body.style.overflow = "";
+      desktop.removeEventListener("change", onChange);
+    };
+  }, [menuOpen]);
+
+  const dismissMenu = () => {
+    setMenuOpen(false);
+    openButtonRef.current?.focus({ preventScroll: true });
+  };
+
+  const onMenuKeyDown = (e) => {
+    if (e.key === "Escape") {
+      dismissMenu();
+      return;
     }
-  }, [query]);
+    if (e.key !== "Tab") return;
+
+    // Keep keyboard focus inside the open menu.
+    const focusable = menuRef.current.querySelectorAll("a, button");
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   return (
     <>
       <nav
-        className={`fixed top-0 md:top-3 left-1/2 -translate-x-1/2 w-full md:w-[90%] z-50 duration-200
-    ${
-      scrolled
-        ? "bg-[#1b2a2a] shadow-lg shadow-[#31eace]/20 md:rounded-full"
-        : "bg-transparent"
-    }
-    
-  `}
+        aria-label="Main"
+        className={`fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+          scrolled
+            ? "border-line bg-page/95 shadow-[0_10px_30px_-24px_rgb(var(--shadow))] backdrop-blur-md"
+            : "on-deep border-transparent"
+        }`}
       >
-        <div className="max-w-screen-xl  flex items-center justify-between mx-auto w-full px-4 py-3">
+        <div className="wrap grid h-[72px] grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr]">
           <a
-            href="#home"
-            className="flex items-center space-x-3 rtl:space-x-reverse"
+            href={`${base}#home`}
+            aria-label="MS. Mohannad Shaaban, home"
+            className={`group justify-self-start rounded ${logoClass}`}
           >
-            <span className="self-center  text-2xl font-semibold whitespace-nowrap text-white">
-              Portfolio
+            MS
+            <span className="inline-block text-accent transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1">
+              .
             </span>
           </a>
 
-          
-          <button
-            onClick={() => setMenuOpen(true)}
-            className="md:hidden text-white"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          </button>
-          <ul className="hidden md:flex md:space-x-6 lg:space-x-8 font-second font-light items-center">
-            <li>
-              <a href="#home" className={linkClass("home")}>
-                Home
-              </a>
-            </li>
-            <li>
-              <a href="#services" className={linkClass("services")}>
-                services
-              </a>
-            </li>
-            <li>
-              <div className="relative">
-                <input
-                  type="search"
-                  placeholder="Search..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="block w-full p-2 ps-9 text-sm text-black rounded-full bg-gray-100 focus:outline-none"
-                />
-
-                <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
-              </div>
-            </li>
-
-            <li>
-              <a
-                href="https://www.instagram.com/mohanad_yousef_23?igsh=MTR3ZXJtYXpyOTQxOQ%3D%3D&utm_source=qr"
-                target="_blank"
-                className="text-white flex items-center gap-1 font-light"
-              >
-                <i className="fa-brands fa-instagram text-tirquoize" />{" "}
-                Instagram
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.linkedin.com/in/mohannad-shaaban-59b47b371/"
-                target="_blank"
-                className="text-white flex items-center gap-1 font-light"
-              >
-                <i className="fa-brands fa-linkedin text-tirquoize" />
-                Linkedin
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://github.com/mohannad-shaaabn"
-                target="_blank"
-                className="text-white flex items-center gap-1 font-light"
-              >
-                <i className="fa-brands fa-github text-tirquoize" />
-                Github
-              </a>
-            </li>
+          <ul className="hidden items-center gap-1 text-[15px] font-medium lg:flex xl:gap-3">
+            {SECTIONS.map(({ id, label }) => {
+              const active = activeSection === id;
+              return (
+                <li key={id}>
+                  <a
+                    href={`${base}#${id}`}
+                    aria-current={active ? "true" : undefined}
+                    className={`group relative block rounded-lg px-3 py-2.5 transition-colors duration-300 hover:text-accent ${
+                      active ? "text-accent" : "text-ink"
+                    }`}
+                  >
+                    {label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-accent transition-transform duration-300 ease-out ${
+                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-50"
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
+
+          <div className="flex items-center gap-2 justify-self-end">
+            <ThemeToggle />
+            <Button href={`${base}#contact`} className="!hidden !min-h-11 !px-5 !py-2.5 text-[15px] sm:!inline-flex">
+              Let&apos;s Talk
+              <ArrowUpRight />
+            </Button>
+            <button
+              ref={openButtonRef}
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="-mr-2 flex h-11 w-11 flex-col items-end justify-center gap-1.5 rounded-xl p-2 lg:hidden"
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+            >
+              <span className="h-0.5 w-6 rounded-full bg-ink" />
+              <span className="h-0.5 w-4 rounded-full bg-accent" />
+            </button>
+          </div>
         </div>
       </nav>
 
-      
       <div
-        className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${
-          menuOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        aria-hidden="true"
+        onClick={dismissMenu}
+        className={`fixed inset-0 z-50 bg-black/60 transition-[opacity,visibility] duration-300 lg:hidden ${
+          menuOpen ? "visible opacity-100" : "invisible opacity-0"
         }`}
-        onClick={() => setMenuOpen(false)}
-      ></div>
+      />
 
-      
       <aside
-        className={`fixed top-0 left-0 w-64 h-full bg-[#1b2a2a] z-50 transform transition-transform duration-300 md:hidden ${
-          menuOpen ? "translate-x-0" : "-translate-x-full"
+        ref={menuRef}
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!menuOpen}
+        onKeyDown={onMenuKeyDown}
+        className={`fixed right-0 top-0 z-50 flex h-dvh w-[min(21rem,88vw)] flex-col overflow-y-auto rounded-l-[32px] bg-page px-6 pb-8 pt-3.5 transition-transform duration-300 ease-out lg:hidden ${
+          menuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex justify-between items-center p-4 border-b border-gray-700">
-          <span className="text-white font-bold text-xl">Menu</span>
+        <div className="flex items-center justify-between">
+          <span aria-hidden="true" className={logoClass}>
+            MS<span className="text-accent">.</span>
+          </span>
           <button
-            onClick={() => setMenuOpen(false)}
-            className="text-white text-2xl"
+            ref={closeButtonRef}
+            type="button"
+            onClick={dismissMenu}
+            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-2xl text-ink transition-colors hover:text-accent"
+            aria-label="Close menu"
           >
-            &times;
+            <LuX aria-hidden="true" />
           </button>
         </div>
-        <ul className="flex flex-col  space-y-4 p-4 font-second">
-          <li>
-            <a
-              href="#home"
-              className={linkClass("home")}
-              onClick={() => setMenuOpen(false)}
-            >
-              Home
-            </a>
-          </li>
-          <li>
-            <a
-              href="#services"
-              className={linkClass("services")}
-              onClick={() => setMenuOpen(false)}
-            >
-              Services
-            </a>
-          </li>
-          <li>
-            <form class="max-w-md mx-auto">
-              <label
-                for="default-search"
-                class="mb-2 text-sm font-medium sr-only "
-              >
-                Search
-              </label>
-              <div class="relative">
-                <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none"></div>
-                <input
-                  type="search"
-                  placeholder="Search..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="block w-full p-2 ps-9 text-sm text-black rounded-full bg-gray-100"
-                />
 
-                <button
-                  type="submit"
-                  class="text-black absolute end-1 bottom-[50%] -translate-y-[-50%] text-sm px-4 py-2 "
+        <ul className="mt-6 font-display text-xl font-medium">
+          {SECTIONS.map(({ id, label }, index) => {
+            const active = activeSection === id;
+            return (
+              <li
+                key={id}
+                className={`border-b border-line transition-[opacity,transform] duration-300 ease-out ${
+                  menuOpen ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"
+                }`}
+                style={{ transitionDelay: menuOpen ? `${80 + index * 40}ms` : "0ms" }}
+              >
+                <a
+                  href={`${base}#${id}`}
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex items-center justify-between py-3.5 transition-colors hover:text-accent ${
+                    active ? "text-accent" : "text-ink"
+                  }`}
                 >
-                  <i className="fa-solid fa-magnifying-glass" />
-                </button>
-              </div>
-            </form>
-          </li>
-          <li>
-            <a
-              href="https://www.instagram.com/mohanad_yousef_23?igsh=MTR3ZXJtYXpyOTQxOQ%3D%3D&utm_source=qr"
-              target="_blank"
-              className="text-white flex items-center gap-1 font-light font-second"
-              onClick={() => setMenuOpen(false)}
-            >
-              <i className="fa-brands fa-instagram text-tirquoize" /> Instagram
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.linkedin.com/in/mohannad-shaaban-59b47b371/"
-              target="_blank"
-              className="text-white flex items-center gap-1 font-light font-second"
-              onClick={() => setMenuOpen(false)}
-            >
-              <i className="fa-brands fa-linkedin text-tirquoize" />
-              Linkedin
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://github.com/mohannad-shaaabn"
-              target="_blank"
-              className="text-white flex items-center gap-1 font-light font-second"
-              onClick={() => setMenuOpen(false)}
-            >
-              <i className="fa-brands fa-github text-tirquoize" />
-              Github
-            </a>
-          </li>
+                  {label}
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full bg-accent transition-transform duration-300 ${
+                      active ? "scale-100" : "scale-0"
+                    }`}
+                  />
+                </a>
+              </li>
+            );
+          })}
         </ul>
+
+        <Button href={`${base}#contact`} onClick={() => setMenuOpen(false)} className="mt-8 shrink-0">
+          Let&apos;s Talk
+          <ArrowUpRight />
+        </Button>
       </aside>
     </>
   );
 }
-

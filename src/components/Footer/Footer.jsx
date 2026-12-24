@@ -1,70 +1,38 @@
 import React from "react";
+import { LuArrowUp } from "react-icons/lu";
+import { SECTIONS } from "../../data/sections";
+import { SITE } from "../../data/site";
 
-export default function Footer() {
+export default function Footer({ base = "" }) {
   return (
-    <section
-      id="footer"
-      className=" flex flex-col gap-3 md:flex-row md:gap-0 items-center justify-between p-5 bg-[#1A1E23] border-t-[0.5px] border-[#43454D]"
-    >
-      <h3 className="text-sm text-white font-light">
-        © 2025 MohannadShaaban. All rights reserved.
-      </h3>
-      <div className="flex text-white gap-5">
-        <h2 className="text-sm font-light">Privacy Policy</h2>
-        <h2 className="text-sm font-light">Terms & Conditions</h2>
+    <footer id="footer" className="on-deep bg-deep text-ink">
+      <div className="wrap">
+        <div className="flex flex-col gap-7 border-t border-line py-9 lg:flex-row lg:items-center lg:justify-between">
+          <p className="text-muted">
+            © {new Date().getFullYear()} {SITE.name}
+          </p>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {SECTIONS.map(({ id, label }) => (
+                <li key={id}>
+                  <a href={`${base}#${id}`} className="inline-block py-2 text-muted transition-colors hover:text-accent">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <a
+            href="#top"
+            className="group inline-flex min-h-11 items-center gap-3 self-start rounded-xl font-medium transition-colors hover:text-accent lg:self-auto"
+          >
+            Back to top
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-field transition-colors group-hover:border-accent">
+              <LuArrowUp aria-hidden="true" className="transition-transform duration-300 motion-safe:group-hover:-translate-y-0.5" />
+            </span>
+          </a>
+        </div>
       </div>
-      <div className="flex gap-4 ">
-        <a target="_blank" href="https://www.instagram.com/mohanad_yousef_23">
-          <div className="group relative">
-            <div className="bg-tirquoize h-6 w-6 rounded-full hover:text-white hover:transition-all hover:duration-500 flex items-center justify-center relative overflow-visible transition-all duration-300 group-hover:bg-transparent">
-              <i className="fa-brands fa-instagram" />
-
-              {/* نبضة التلاشي */}
-              <span
-                className="
-          absolute inset-0 rounded-full border border-white 
-          opacity-0 scale-100
-          transition-all duration-500 ease-out
-          group-hover:opacity-100 group-hover:scale-[1.8]
-        "
-              ></span>
-            </div>
-          </div>
-        </a>
-        <a target="_blank" href="https://github.com/mohannad-shaaabn">
-          <div className="group relative">
-            <div className="bg-tirquoize h-6 w-6 rounded-full hover:text-white hover:transition-all hover:duration-500 flex items-center justify-center relative overflow-visible transition-all duration-300 group-hover:bg-transparent">
-              <i className="fa-brands fa-github" />
-
-              {/* نبضة التلاشي */}
-              <span
-                className="
-          absolute inset-0 rounded-full border border-white 
-          opacity-0 scale-100
-          transition-all duration-500 ease-out
-          group-hover:opacity-100 group-hover:scale-[1.8]
-        "
-              ></span>
-            </div>
-          </div>
-        </a>
-        <a target="_blank" href="https://www.linkedin.com/in/mohannad-shaaban-59b47b371/">
-          <div className="group relative">
-            <div className="bg-tirquoize h-6 w-6 rounded-full hover:text-white hover:transition-all hover:duration-500 flex items-center justify-center relative overflow-visible transition-all duration-300 group-hover:bg-transparent">
-              <i className="fa-brands fa-square-linkedin" />
-              {/* نبضة التلاشي */}
-              <span
-                className="
-          absolute inset-0 rounded-full border border-white 
-          opacity-0 scale-100
-          transition-all duration-500 ease-out
-          group-hover:opacity-100 group-hover:scale-[1.8]
-        "
-              ></span>
-            </div>
-          </div>
-        </a>
-      </div>
-    </section>
+    </footer>
   );
 }

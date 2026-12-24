@@ -1,33 +1,47 @@
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
     "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-    "node_modules/flowbite-react/**/*.{js,jsx,ts,tsx}",
-    "node_modules/flowbite/**/*.{js,jsx,ts,tsx}",
+    "./projects/**/*.html",
+    "./src/*.{js,jsx}",
+    "./src/{data,lib,pages}/**/*.{js,jsx}",
+    // Only the components in use. `reactbits` is an unused library folder.
+    "./src/components/{Aboutme,CodeEditor,Contact,Footer,Home,Navbar,Services,Skills,Works,ui}/**/*.{js,jsx}",
   ],
   theme: {
     extend: {
       fontFamily: {
-        second: ["var(--second-font)"],
+        sans: ["Plus Jakarta Sans Variable", "system-ui", "sans-serif"],
+        display: ["Sora Variable", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono Variable", "ui-monospace", "monospace"],
       },
+      // Values live in src/index.css, once per theme.
       colors: {
-        tirquoize: "#31eace",
-        skyblue: "#2a2f34",
+        page: token("page"),
+        alt: token("alt"),
+        deep: token("deep"),
+        surface: token("surface"),
+        line: token("line"),
+        field: token("field"),
+        ink: token("ink"),
+        muted: token("muted"),
+        accent: token("accent"),
+        "on-accent": token("on-accent"),
+        bright: token("bright"),
+        live: token("live"),
+        danger: token("danger"),
+        "contour-1": token("contour-1"),
+        "contour-2": token("contour-2"),
       },
-      keyframes: {
-        flash: {
-          "0%": { transform: "translate(-50%, -50%) scale(0)", opacity: "0.5" },
-          "100%": {
-            transform: "translate(-50%, -50%) scale(10)",
-            opacity: "0",
-          },
-        },
+      maxWidth: { page: "1240px" },
+      boxShadow: {
+        card: "0 1px 2px rgb(var(--shadow) / 0.06), 0 14px 34px -18px rgb(var(--shadow) / 0.28)",
+        frame: "0 2px 4px rgb(0 0 0 / 0.18), 0 36px 60px -28px rgb(0 0 0 / 0.6)",
       },
-      animation: {
-        flash: "flash 0.4s ease-out",
-      },
+      transitionTimingFunction: { out: "cubic-bezier(0.22, 1, 0.36, 1)" },
     },
   },
-  plugins: [require("flowbite/plugin")],
+  plugins: [],
 };

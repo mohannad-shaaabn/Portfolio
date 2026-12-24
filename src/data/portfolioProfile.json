@@ -9,8 +9,7 @@
     "about": "My name is Mohannad and I specialize in web development that utilizes HTML, CSS, JS, and React. I am a highly motivated individual and eternal optimist dedicated to writing clear, concise, robust code that works. Striving to never stop learning and improving. When I'm not coding, I am writing blogs, reading, or picking up some new hands-on art project like photography. I like to have my perspective and belief systems challenged so that I see the world through new eyes."
   },
   "personalInfo": {
-    "age": 21,
-    "location": "Egypt",
+    "location": "Brantford, Ontario, Canada",
     "availability": "Full-time / Freelancer",
     "website": "www.mohannad.com"
   },
@@ -36,7 +35,7 @@
     }
   ],
   "socialLinks": {
-    "instagram": "https://www.instagram.com/mohanad_yousef_23",
+    "instagram": "https://www.instagram.com/webcraftify_/",
     "linkedin": "https://www.linkedin.com/in/mohannad-shaaban-59b47b371/",
     "github": "https://github.com/mohannad-shaaabn"
   },
@@ -66,13 +65,5 @@
   "assets": {
     "photo": "src/assets/my-photo.png",
     "resume": "public/Mohannad-shaaban_Resume.pdf"
-  },
-  "sourceNotes": {
-    "normalizedSpelling": [
-      {
-        "from": "Eygept",
-        "to": "Egypt"
-      }
-    ]
   }
 }

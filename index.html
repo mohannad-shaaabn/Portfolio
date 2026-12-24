@@ -3,10 +3,67 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolio</title>
+    <title>Mohannad Shaaban | Frontend Developer (React, Next.js, TypeScript)</title>
+    <meta name="description" content="Frontend developer in Brantford, Ontario, working with React, Next.js and TypeScript. See BarberGo, a full-stack booking platform, and three React apps." />
+    <meta name="theme-color" content="#123f40" />
+    <link rel="canonical" href="https://portfolio-flax-omega-34.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mohannad Shaaban" />
+    <meta property="og:title" content="Mohannad Shaaban | Frontend Developer (React, Next.js, TypeScript)" />
+    <meta property="og:description" content="Frontend developer in Brantford, Ontario, working with React, Next.js and TypeScript. See BarberGo, a full-stack booking platform, and three React apps." />
+    <meta property="og:url" content="https://portfolio-flax-omega-34.vercel.app/" />
+    <meta property="og:image" content="https://portfolio-flax-omega-34.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mohannad Shaaban, Frontend Developer" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Mohannad Shaaban",
+        "jobTitle": "Frontend Developer",
+        "url": "https://portfolio-flax-omega-34.vercel.app/",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Brantford",
+          "addressRegion": "ON",
+          "addressCountry": "CA"
+        },
+        "knowsAbout": [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "Supabase",
+          "PostgreSQL"
+        ],
+        "sameAs": [
+          "https://github.com/mohannad-shaaabn",
+          "https://www.linkedin.com/in/mohannad-shaaban-59b47b371/"
+        ]
+      }
+    </script>
+    <script>
+      // Set the theme before the first paint, so the page never flashes.
+      (function () {
+        var saved;
+        try {
+          saved = localStorage.getItem("theme");
+        } catch (e) {}
+        var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          saved === "dark" || saved === "light" ? saved : dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>This site needs JavaScript. You can still <a href="/Mohannad_Shaaban_Resume.pdf">read my CV</a>.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
